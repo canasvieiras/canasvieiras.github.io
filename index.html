@@ -65,7 +65,7 @@ header nav a[aria-current]{text-decoration:underline;text-underline-offset:6px;t
 <div class="f"><span id="l-ent">Check-in</span><button type="button" class="dt" id="d-ent" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="l-ent d-ent"></button><input type="hidden" id="ent"></div>
 <div class="f"><span id="l-sai">Check-out</span><button type="button" class="dt" id="d-sai" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="l-sai d-sai"></button><input type="hidden" id="sai"></div>
 <label for="hos"><span data-es="Huéspedes" data-en="Guests">Hóspedes</span><select id="hos"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-<a class="go wa" href="https://wa.me/5548984636247" target="_blank" rel="noopener" data-es="Consultar disponibilidad" data-en="Check availability">Consultar disponibilidade</a>
+<a class="go wa" href="https://wa.me/5548991057309" target="_blank" rel="noopener" data-es="Consultar disponibilidad" data-en="Check availability">Consultar disponibilidade</a>
 <p id="msg" aria-live="polite"></p>
 <div id="cal" role="dialog" aria-labelledby="l-ent l-sai" hidden></div>
 </form>
@@ -191,14 +191,14 @@ footer{background:var(--deep);color:var(--soft);border-top:1px solid #ffffff24;p
 .bar{display:none}@media(max-width:820px){.fim .in{grid-template-columns:minmax(0,1fr)}.bar{display:block;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));z-index:4}.bar .go{width:100%}.bar[hidden]{display:none}}
 </style>
 <section class="band deep fim" id="reservar"><div class="in">
-<div><h2 data-es="Reserve directamente con el anfitrión" data-en="Book directly with the host">Reserve diretamente com o anfitrião</h2><p data-es="Indique las fechas deseadas y reciba la confirmación de disponibilidad y tarifas por WhatsApp." data-en="Tell us your preferred dates and receive availability and rates on WhatsApp.">Informe o período desejado e receba a confirmação de disponibilidade e valores pelo WhatsApp.</p><a class="go wa" href="https://wa.me/5548984636247" target="_blank" rel="noopener" data-es="Consultar disponibilidad" data-en="Check availability">Consultar disponibilidade</a></div>
+<div><h2 data-es="Reserve directamente con el anfitrión" data-en="Book directly with the host">Reserve diretamente com o anfitrião</h2><p data-es="Indique las fechas deseadas y reciba la confirmación de disponibilidad y tarifas por WhatsApp." data-en="Tell us your preferred dates and receive availability and rates on WhatsApp.">Informe o período desejado e receba a confirmação de disponibilidade e valores pelo WhatsApp.</p><a class="go wa" href="https://wa.me/5548991057309" target="_blank" rel="noopener" data-es="Consultar disponibilidad" data-en="Check availability">Consultar disponibilidade</a></div>
 <ol><li><h3 data-es="Seleccione las fechas" data-en="Select your dates">Selecione as datas</h3><p data-es="Indique check-in, check-out y cantidad de huéspedes." data-en="Enter check-in, check-out and number of guests.">Indique check-in, check-out e número de hóspedes.</p></li>
 <li><h3 data-es="Reciba la propuesta" data-en="Receive your quote">Receba a proposta</h3><p data-es="Tarifas, horarios y normas del alojamiento se envían para su evaluación." data-en="Rates, times and house rules are sent for your review.">Valores, horários e normas da hospedagem são enviados para sua análise.</p></li>
 <li><h3 data-es="Confirme la reserva" data-en="Confirm your booking">Confirme a reserva</h3><p data-es="A continuación recibirá la dirección completa y las indicaciones de llegada." data-en="The full address and arrival instructions follow.">O endereço completo e as orientações de chegada são enviados na sequência.</p></li></ol>
 </div></section>
 </main>
-<footer><div class="in"><span data-es="Varanda em Canas. Departamento de temporada en Canasvieiras, Florianópolis" data-en="Varanda em Canas. Holiday apartment in Canasvieiras, Florianópolis">Varanda em Canas. Apartamento de temporada em Canasvieiras, Florianópolis</span><a class="wa" href="https://wa.me/5548984636247" target="_blank" rel="noopener">WhatsApp +55 48 98463-6247</a><a href="#topo" data-es="Volver al inicio" data-en="Back to top">Voltar ao início</a></div></footer>
-<div class="bar" id="bar"><a class="go wa" href="https://wa.me/5548984636247" target="_blank" rel="noopener" data-es="Consultar disponibilidad" data-en="Check availability">Consultar disponibilidade</a></div>
+<footer><div class="in"><span data-es="Varanda em Canas. Departamento de temporada en Canasvieiras, Florianópolis" data-en="Varanda em Canas. Holiday apartment in Canasvieiras, Florianópolis">Varanda em Canas. Apartamento de temporada em Canasvieiras, Florianópolis</span><a class="wa" href="https://wa.me/5548991057309" target="_blank" rel="noopener">WhatsApp +55 48 99105-7309</a><a href="#topo" data-es="Volver al inicio" data-en="Back to top">Voltar ao início</a></div></footer>
+<div class="bar" id="bar"><a class="go wa" href="https://wa.me/5548991057309" target="_blank" rel="noopener" data-es="Consultar disponibilidad" data-en="Check availability">Consultar disponibilidade</a></div>
 
 <style>
 dialog{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0a1210;color:#fff}
@@ -223,7 +223,7 @@ const ing=x=>new Date(dia(x)).toLocaleDateString('en-GB',{day:'numeric',month:'l
 function monta(){
  const m=M[L],a=$('ent').value,b=$('sai').value,n=a&&b?Math.round((dia(b)-dia(a))/864e5):0,ok=n>0&&a>=iso(new Date());
  const t=m.oi+(ok?`${m.de(a,b)} (${q(n,m.n)}), ${q(+$('hos').value,m.p)}.`:m.sem);
- all('.wa').forEach(e=>e.href='https://wa.me/5548984636247?text='+encodeURIComponent(t));
+ all('.wa').forEach(e=>e.href='https://wa.me/5548991057309?text='+encodeURIComponent(t));
  $('msg').textContent=ok?`${q(n,m.n)}. ${m.ok}`:a&&b?m.erro:m.ini;
 }
 const LG=['pt','es','en'];
