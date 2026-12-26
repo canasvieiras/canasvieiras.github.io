@@ -46,21 +46,28 @@ header nav a[aria-current]{text-decoration:underline;text-underline-offset:6px;t
 .hero h1{font-size:clamp(40px,5.400vw,70px);line-height:1.05}.hero p{margin-top:22px;font-size:19px;color:#e2ece7}
 #ver{margin-top:30px;min-height:48px;padding:0 22px;border:1px solid #ffffff99;border-radius:4px;background:#12291f66;color:#fff;font:600 16px Figtree,"Figtree Variable",sans-serif;cursor:pointer}#ver:hover{background:#fff;color:#16241f}
 #reserva{max-width:1240px;margin:-68px auto 0;position:relative;width:calc(100% - 2*max(5vw,18px));background:var(--field);border-radius:6px;padding:24px 26px 20px;box-shadow:0 20px 50px #0b1f1833;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px 18px;align-items:end}
-#reserva label{font-weight:600;font-size:15px}
-#reserva input,#reserva select{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;font:16px Figtree,"Figtree Variable",sans-serif;color:var(--ink);background:var(--field);border:1px solid light-dark(#8b9a93,#6d7f77);border-radius:4px;-webkit-appearance:none;appearance:none}
+#reserva label,.f>span{font-weight:600;font-size:15px}
+.dt,#reserva select{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;font:16px Figtree,"Figtree Variable",sans-serif;color:var(--ink);background:var(--field);border:1px solid light-dark(#8b9a93,#6d7f77);border-radius:4px;-webkit-appearance:none;appearance:none}
+.dt{text-align:left;cursor:pointer;padding-right:44px!important;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8d84' stroke-width='1.8'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 2v5M16 2v5'/%3E%3C/svg%3E") right 13px center/21px no-repeat!important}.dt.vz{color:var(--mut)!important}.dt[aria-expanded=true]{outline:3px solid var(--gold);outline-offset:1px}
+#cal{position:absolute;z-index:4;left:26px;width:min(660px,calc(100% - 52px));background:var(--field);border:1px solid var(--line);border-radius:6px;box-shadow:0 20px 50px #0b1f1840;padding:16px 18px}#cal[hidden]{display:none}
+#cal .ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}#cal h4{margin:0;height:44px;display:grid;place-items:center;font:400 20px Marcellus,Georgia,serif}#cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;text-align:center}#cal .g>span{font-size:13px;color:var(--mut);padding:5px 0}
+#cal button{border:0;background:none;color:inherit;font:500 16px Figtree,"Figtree Variable",sans-serif;cursor:pointer;height:42px;border-radius:4px;padding:0}#cal .g button:hover:enabled{background:light-dark(#dfe8e3,#2b3d36)}#cal .g button:disabled{color:light-dark(#a7b3ad,#5d6d66);cursor:default}#cal .g .en{background:light-dark(#e6eeea,#24352e);border-radius:0}#cal .g .po,#cal .g .po:disabled,#cal .g .po:hover:enabled{background:var(--deep);color:#fff}
+#cal .nv{position:absolute;top:16px;width:44px;height:44px;font-size:26px}#cal .nv:disabled{opacity:.25;cursor:default}#cal .a{left:14px}#cal .p{right:14px}#cal .pe{display:flex;justify-content:space-between;align-items:center;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}#cal .pe button{padding:0 14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:820px){#cal{left:10px;width:calc(100% - 20px);padding:12px}#cal .ms{grid-template-columns:minmax(0,1fr)}#cal .ms>div+div{display:none}#cal .nv{top:12px}#cal .a{left:8px}#cal .p{right:8px}}
 #msg{grid-column:1/-1;font-size:15px;color:var(--mut);max-width:none}
-@media(max-width:820px){.hero{display:block;padding:0 0 92px;min-height:0}.hero .ph{position:relative;height:auto;aspect-ratio:1/1;max-height:62vh}.hero .ph::after{background:linear-gradient(#12291f00 60%,var(--deep) 100%)}.hero .in{padding:0 18px;margin-top:-26px}#reserva{grid-template-columns:1fr 1fr;padding:20px 18px}#reserva label:nth-of-type(3),#reserva .go{grid-column:1/-1}}
+@media(max-width:820px){.hero{display:block;padding:0 0 92px;min-height:0}.hero .ph{position:relative;height:auto;aspect-ratio:1/1;max-height:62vh}.hero .ph::after{background:linear-gradient(#12291f00 60%,var(--deep) 100%)}.hero .in{padding:0 18px;margin-top:-26px}#reserva{grid-template-columns:1fr 1fr;padding:20px 18px}#reserva label,#reserva .go{grid-column:1/-1}}
 </style>
 <section class="hero"><button class="ph"><img src="fotos/varanda.jpg" width="1600" height="900" fetchpriority="high" alt="Varanda gourmet envidraçada, com rede artesanal e churrasqueira" data-es-alt="Balcón vidriado con hamaca paraguaya artesanal y parrilla" data-en-alt="Glazed balcony with handwoven hammock and barbecue"></button>
 <div class="in"><h1 data-es="Su estadía en un condominio frente al mar" data-en="Your stay in a beachfront condominium">Sua temporada em condomínio frente ao mar</h1>
 <p data-es="Departamento completo, con interiores en madera, balcón con parrilla y una ubicación privilegiada en Canasvieiras, en el norte de Florianópolis." data-en="An entire apartment with wood-panelled interiors, a barbecue balcony and a prime location in Canasvieiras, in the north of Florianópolis.">Apartamento completo, com projeto de interiores em madeira, varanda gourmet e localização privilegiada em Canasvieiras, no norte de Florianópolis.</p>
 <button id="ver" data-es="Ver todas las fotos" data-en="View all photos">Ver todas as fotos</button></div></section>
 <form id="reserva">
-<label for="ent"><span data-es="Check-in" data-en="Check-in">Check-in</span><input type="date" id="ent"></label>
-<label for="sai"><span data-es="Check-out" data-en="Check-out">Check-out</span><input type="date" id="sai"></label>
+<div class="f"><span id="l-ent">Check-in</span><button type="button" class="dt" id="d-ent" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="l-ent d-ent"></button><input type="hidden" id="ent"></div>
+<div class="f"><span id="l-sai">Check-out</span><button type="button" class="dt" id="d-sai" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="l-sai d-sai"></button><input type="hidden" id="sai"></div>
 <label for="hos"><span data-es="Huéspedes" data-en="Guests">Hóspedes</span><select id="hos"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
 <a class="go wa" href="https://wa.me/5548984636247" target="_blank" rel="noopener" data-es="Consultar disponibilidad" data-en="Check availability">Consultar disponibilidade</a>
 <p id="msg" aria-live="polite"></p>
+<div id="cal" role="dialog" aria-labelledby="l-ent l-sai" hidden></div>
 </form>
 
 <style>
@@ -225,8 +232,8 @@ function idioma(l,g){if(!LG.includes(l))l='pt';L=l;document.documentElement.lang
  LG.forEach(x=>$('b-'+x).setAttribute('aria-pressed',x==l));
  if(g)try{localStorage.setItem('idioma',l)}catch{} monta();dispatchEvent(new Event('idioma'))}
 LG.forEach(x=>$('b-'+x).onclick=()=>idioma(x,1));
-const min=iso(new Date());$('ent').min=min;$('sai').min=some(min,1);
-$('ent').onchange=()=>{const a=$('ent').value;if(a){$('sai').min=some(a,1);if($('sai').value&&$('sai').value<=a)$('sai').value=''}monta()};
+const min=iso(new Date());
+$('ent').onchange=()=>{const a=$('ent').value;if(a){if($('sai').value&&$('sai').value<=a)$('sai').value=''}monta()};
 $('sai').onchange=$('hos').onchange=monta;$('reserva').onsubmit=e=>e.preventDefault();
 let s;try{s=localStorage.getItem('idioma')}catch{}
 const hash=()=>LG.includes(location.hash.slice(1))&&location.hash.slice(1);
@@ -246,7 +253,32 @@ const links=all('header nav a'),secs=links.map(a=>$(a.hash.slice(1)));
 const vis=()=>{let k=-1;secs.forEach((s,n)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=n});links.forEach((a,n)=>{const on=n==k;if(on&&!a.hasAttribute('aria-current')){a.setAttribute('aria-current','true');const v=a.parentNode;if(v.scrollWidth>v.clientWidth)v.scrollTo({left:a.offsetLeft-v.offsetLeft-40,behavior:'smooth'})}else if(!on)a.removeAttribute('aria-current')})};
 addEventListener('scroll',vis,{passive:true});vis();
 const vistos=new Set(),ob=new IntersectionObserver(e=>{e.forEach(x=>x.isIntersecting?vistos.add(x.target):vistos.delete(x.target));$('bar').hidden=vistos.size>0},{threshold:.35});ob.observe($('reserva'));ob.observe($('reservar'));
-all('#reserva input').forEach(e=>e.addEventListener('click',()=>{try{e.showPicker()}catch{}}));
+// calendário próprio: sempre dd/mm/aa, no idioma da página
+const cal=$('cal'),hoje=(d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))(new Date()),DIA=864e5,iso=t=>new Date(t).toISOString().slice(0,10),num=s=>s?Date.parse(s):0,dois=n=>String(n).padStart(2,'0');
+let campo='ent',mes=0;
+const lg=()=>document.documentElement.lang,T={'pt-BR':['dd/mm/aa','Limpar','Fechar','Mês anterior','Próximo mês'],'es-AR':['dd/mm/aa','Borrar','Cerrar','Mes anterior','Mes siguiente'],en:['dd/mm/yy','Clear','Close','Previous month','Next month']};
+const mostraDatas=()=>['ent','sai'].forEach(i=>{const t=num($(i).value),d=new Date(t),b=$('d-'+i);b.textContent=t?`${dois(d.getUTCDate())}/${dois(d.getUTCMonth()+1)}/${dois(d.getUTCFullYear()%100)}`:T[lg()][0];b.classList.toggle('vz',!t)});
+const minimo=()=>campo=='sai'&&$('ent').value?num($('ent').value)+DIA:hoje;
+function desenha(foco){const w=lg()=='pt-BR'?0:1,h=new Date(hoje),a=num($('ent').value),z=num($('sai').value),t=T[lg()];
+ const um=k=>{const p=Date.UTC(h.getUTCFullYear(),h.getUTCMonth()+mes+k,1),d=new Date(p),n=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(),vz=(d.getUTCDay()-w+7)%7;
+  const sem=[...Array(7)].map((_,i)=>`<span>${new Date(Date.UTC(2023,0,1+i+w)).toLocaleDateString(lg(),{weekday:'short',timeZone:'UTC'}).replace('.','').slice(0,3)}</span>`).join('');
+  const dias=[...Array(n)].map((_,i)=>{const x=p+i*DIA,c=x==a||x==z?'po':a&&z&&x>a&&x<z?'en':'';return`<button type="button" class="${c}" data-t="${x}" ${i?'':`style="grid-column-start:${vz+1}"`} ${x<minimo()?'disabled':''} ${c=='po'?'aria-pressed="true"':''} aria-label="${new Date(x).toLocaleDateString(lg(),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}">${i+1}</button>`}).join('');
+  const nome=d.toLocaleDateString(lg(),{month:'long',year:'numeric',timeZone:'UTC'});return`<div><h4>${nome[0].toUpperCase()+nome.slice(1)}</h4><div class="g">${sem}${dias}</div></div>`};
+ cal.innerHTML=`<button type="button" class="nv a" aria-label="${t[3]}" ${mes?'':'disabled'}>‹</button><button type="button" class="nv p" aria-label="${t[4]}">›</button><div class="ms">${um(0)}${um(1)}</div><div class="pe"><button type="button" class="li">${t[1]}</button><button type="button" class="fe">${t[2]}</button></div>`;
+ if(foco)cal.querySelector(foco)?.focus({preventScroll:true})}
+const muda=i=>$(i).dispatchEvent(new Event('change'));
+function abre(i){campo=i;const t=num($(i).value)||(i=='sai'?num($('ent').value):0)||hoje,d=new Date(t),h=new Date(hoje);mes=(d.getUTCFullYear()-h.getUTCFullYear())*12+d.getUTCMonth()-h.getUTCMonth();cal.hidden=false;const b=$('d-'+i);cal.style.top=b.offsetTop+b.offsetHeight+8+'px';$('d-ent').setAttribute('aria-expanded',i=='ent');$('d-sai').setAttribute('aria-expanded',i=='sai');desenha();cal.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function fecha(){if(cal.hidden)return;cal.hidden=true;$('d-ent').setAttribute('aria-expanded',false);$('d-sai').setAttribute('aria-expanded',false)}
+['ent','sai'].forEach(i=>{$('d-'+i).onclick=()=>!cal.hidden&&campo==i?fecha():abre(i);$(i).addEventListener('change',mostraDatas)});
+cal.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('nv')){mes+=b.classList.contains('p')?1:-1;desenha(b.classList.contains('p')||!mes?'.p':'.a')}
+ else if(b.classList.contains('li')){$('ent').value=$('sai').value='';muda('ent');muda('sai');abre('ent')}
+ else if(b.classList.contains('fe')){fecha();$('d-'+campo).focus()}
+ else{$(campo).value=iso(+b.dataset.t);muda(campo);if(campo=='ent'){if($('sai').value){fecha();$('d-ent').focus()}else abre('sai')}else{fecha();$('d-sai').focus()}}};
+cal.onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],x=e.target.dataset?.t;if(!n||!x)return;e.preventDefault();const t=+x+n*DIA;if(t<minimo())return;let q=cal.querySelector(`[data-t="${t}"]`);if(!q||!q.offsetParent){mes+=n>0?1:-1;desenha();q=cal.querySelector(`[data-t="${t}"]`)}q?.focus()};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!cal.hidden){fecha();$('d-'+campo).focus()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.dt'))fecha()});
+addEventListener('idioma',()=>{mostraDatas();if(!cal.hidden)desenha()});mostraDatas();
 // mapa
 const KM=24.121,M=$('mapa'),S=$('msvg'),pins=all('.pin',M),rows=all('.dist button'),xy=k=>{const p=pins.find(p=>p.dataset.k==k);return[+p.dataset.x,+p.dataset.y]};
 const busca={apto:'Praia de Canasvieiras, Florianópolis',centrinho:'Centro de Canasvieiras, Avenida das Nações, Florianópolis',trapiche:'Trapiche de Canasvieiras, Florianópolis',jurere:'Jurerê Internacional, Florianópolis',ingleses:'Praia dos Ingleses, Florianópolis',centro:'Centro, Florianópolis',aeroporto:'Aeroporto Internacional de Florianópolis'};
