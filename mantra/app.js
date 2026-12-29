@@ -6,7 +6,6 @@ const REPO = 'canasvieiras/canasvieiras.github.io', RAMO = 'mantra-dados', ARQ =
 const API = `https://api.github.com/repos/${REPO}/contents/${ARQ}`;
 const RAW = `https://raw.githubusercontent.com/${REPO}/${RAMO}/${ARQ}`;
 const ETAPAS = ['Na fila', 'Em costura', 'Pronto', 'Entregue'];
-const DIAS = ['Sáb', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
 const $ = s => document.querySelector(s);
 const app = $('#app'), dlg = $('#dlg');
 
@@ -175,39 +174,25 @@ function mudou(msg) { versao++; estado.sujo = true; guarda.por('sujo', '1'); if 
 const logo = c => `<img class="logo ${c || ''}" src="logo.png" width="560" height="516" alt="Mantra Outlet, Brechó e Ateliê">`;
 const manchete = (a, b) => `<h1 class="manchete">${a} <span>${b}</span></h1>`;
 const check = '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#e3c785"/><path d="M7 12.500l3.500 3.500L17.500 8.500" fill="none" stroke="#1f3d0c" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const pontos = n => `<span class="pontos" aria-hidden="true">${ETAPAS.map((_, i) => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span>`;
 function prazo(p) {
   if (!p.entrega) return 'Sem data de entrega';
-  const h = hoje();
-  if (p.et < 2 && p.entrega < h) return `<span class="atraso">Atrasado, era para ${dm(p.entrega)}</span>`;
-  if (p.et < 3 && p.entrega === h) return '<b>Entrega hoje</b>';
-  if (p.et < 3 && p.entrega === mais(h, 1)) return '<b>Entrega amanhã</b>';
+  if (p.et < 2 && p.entrega < hoje()) return `<b class="atraso">Atrasado desde ${dm(p.entrega)}</b>`;
   return 'Entrega ' + dm(p.entrega);
 }
 const porPrazo = (a, b) => (a.entrega || '9').localeCompare(b.entrega || '9') || a.num - b.num;
 
-/* a semana de pagamento vai do sábado anterior até a sexta */
-function cabecalho(sx, valor, legenda, peds, botoes) {
-  const v = modo === 'b' ? com : total, ini = mais(sx, -6), num = c => din(c).replace(/^R\$\s?/, '').replace(',00', '');
-  const dias = DIAS.map((d, i) => { const x = mais(sx, i ? i - 5 : -6), y = i ? x : mais(x, 1), t = peds.filter(p => p.emissao >= x && p.emissao <= y).reduce((s, p) => s + v(p), 0); return `<div class="${x === hoje() ? 'hoje' : ''}"><span class="nq">${d} ${x.slice(8)}</span><b>${t ? num(t) : '–'}</b></div>`; }).join('');
-  const antes = peds.filter(p => p.emissao < ini || p.emissao > sx).reduce((s, p) => s + v(p), 0);
-  return `${manchete('Comissões', 'da costura')}<p class="centro"><span class="selo data">Pagamento ${nomeDia(sx)}, ${dm(diaPago(sx))}</span></p>
-  <section class="destaque"><div class="pagar"><p class="rot">${legenda[0]}</p><strong>${din(valor)}</strong><p>${legenda[1]}</p></div>
-  <p class="legenda">${modo === 'b' ? 'Comissão' : 'Valor captado'} por dia, em reais</p><div class="semana">${dias}</div>${antes ? `<p class="sobra">Mais ${din(antes)} de outras semanas</p>` : ''}${botoes}</section>`;
+function cabecalho(sx, valor, rotulo, resto, botoes) {
+  return `<section class="destaque"><h1>${rotulo}</h1><strong class="pagar">${din(valor)}</strong><p class="data">Pagamento na ${nomeDia(sx)}, ${dm(diaPago(sx))}</p>${resto ? `<p class="resto">${resto}</p>` : ''}${botoes}</section>`;
 }
 function linhaM(p) {
-  const f = doPedido(p);
+  const f = doPedido(p), abre = f ? `data-a="recibo" data-id="${f.id}"` : `data-a="editar" data-id="${p.id}"`;
   return `<li class="${p.cancel ? 'cancelado' : ''}"><span class="num">${num4(p.num)}</span>
-  <div class="corpo"><h3>${esc(p.cliente)}</h3><p>${esc(resumo(p))}</p><p class="peq">${p.cancel ? 'Cancelado' : prazo(p)}${p.pago || p.cancel ? '' : '. Cliente ainda não pagou'}</p></div>
-  <div class="valor"><b>${din(com(p))}</b><span class="peq">de ${din(total(p))}</span></div>
-  ${p.rev ? `<div class="nota">Conferir: ${esc(p.rev)}</div>` : ''}
-  <div class="pe">${p.cancel ? '' : `${pontos(p.et)}<select class="et" data-et="${p.id}" aria-label="Etapa do pedido ${num4(p.num)}">${ETAPAS.map((e, i) => `<option value="${i}" ${i === p.et ? 'selected' : ''}>${e}</option>`).join('')}</select>`}
-  ${f ? `<button class="bt leve" data-a="recibo" data-id="${f.id}">Recibo ${num4(f.num)}</button>` : `<button class="bt leve" data-a="editar" data-id="${p.id}">${p.cancel ? 'Ver pedido' : 'Editar'}</button>`}</div></li>`;
+  <div class="corpo"><button class="linkli" ${abre} aria-label="${f ? 'Ver recibo do' : 'Editar'} pedido ${num4(p.num)}, ${esc(p.cliente)}">${esc(p.cliente)}</button><p>${esc(resumo(p))}</p><p class="peq">${p.cancel ? 'Cancelado' : prazo(p)}${f ? `, pago no recibo ${num4(f.num)}` : ''}</p>${p.rev ? '<p class="conferir">Conferir dados</p>' : ''}</div>
+  <div class="valor"><b>${din(com(p))}</b>${p.cancel ? '' : `<select class="et" data-et="${p.id}" aria-label="Etapa do pedido ${num4(p.num)}">${ETAPAS.map((e, i) => `<option value="${i}" ${i === p.et ? 'selected' : ''}>${e}</option>`).join('')}</select>`}</div></li>`;
 }
 function linhaB(p) {
-  return `<li><span class="num">${num4(p.num)}</span><div class="corpo"><h3>${esc(resumo(p))}</h3><p>${esc(p.cliente)}</p>${p.obs ? `<p class="peq">${esc(p.obs)}</p>` : ''}</div>
-  <div class="valor"><b>${din(com(p))}</b><span class="peq">de ${din(total(p))}</span></div>
-  <div class="pe">${pontos(p.et)}<span class="peq"><b>${ETAPAS[p.et]}</b></span><span class="peq">${prazo(p)}</span>${p.et < 2 ? `<a class="bt leve" target="_blank" rel="noopener" href="${zap('5548988622944', `Olá, Mantra! O pedido ${num4(p.num)} (${resumo(p)}, ${p.cliente}) está pronto.`)}">Avisar que está pronto</a>` : ''}</div></li>`;
+  return `<li><span class="num">${num4(p.num)}</span><div class="corpo"><h3>${esc(resumo(p))}</h3><p>${esc(p.cliente)}</p>${p.obs ? `<p class="peq">${esc(p.obs)}</p>` : ''}<p class="peq">${prazo(p)}</p></div>
+  <div class="valor"><b>${din(com(p))}</b><span class="peq">${ETAPAS[p.et]}</span></div></li>`;
 }
 const zap = (n, t) => `https://wa.me/${n || ''}?text=${encodeURIComponent(t)}`;
 const linkB = r => `${location.origin}${location.pathname}#b=${S.config.kB}${r ? '&r=' + r : ''}`;
@@ -218,27 +203,24 @@ const TM = {
     const sx = sextaAtual(), l = abertos().filter(p => semanaDe(p) <= sx).sort((a, b) => a.num - b.num);
     const cap = l.reduce((s, p) => s + total(p), 0), c = l.reduce((s, p) => s + com(p), 0), atras = sx < hoje();
     const prox = abertos().filter(p => semanaDe(p) > sx);
-    return cabecalho(sx, c, [atras ? 'Pagamento em atraso para a ' + esc(S.config.prestador) : 'A pagar para a ' + esc(S.config.prestador), `${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}, ${din(cap)} captados. Ficam ${din(cap - c)} no Mantra.`], l,
-      `<div class="acao"><button class="bt cheio" data-a="fechar" ${l.length ? '' : 'disabled'}>Fechar a semana e pagar</button><button class="bt leve" data-a="linkb">Enviar link para a Bendita</button></div>`) +
-      `<div class="titulo"><h2>Pedidos desta semana</h2><span class="peq">${dm(mais(sx, -6))} a ${dm(sx)}</span></div>` +
-      (l.length ? `<ul class="lista">${l.map(linhaM).join('')}</ul>` : `<div class="vazio"><p>Nenhum pedido nesta semana.</p><button class="bt cheio" data-a="novo">Lançar o primeiro pedido</button></div>`) +
+    return cabecalho(sx, c, (atras ? 'Em atraso para a ' : 'A pagar para a ') + esc(S.config.prestador), `${String(S.config.pct).replace('.', ',')}% de ${din(cap)} captados`, `<button class="bt cheio" data-a="fechar" ${l.length ? '' : 'disabled'}>Fechar a semana e pagar</button>`) +
+      `<div class="titulo"><h2>Pedidos da semana</h2><span class="peq">${dm(mais(sx, -6))} a ${dm(sx)}</span></div>` +
+      (l.length ? `<ul class="lista">${l.map(linhaM).join('')}</ul>` : `<div class="vazio"><p>Nenhum pedido nesta semana.</p><button class="bt" data-a="novo">Lançar pedido</button></div>`) +
       (prox.length ? `<p class="peq titulo">${prox.length === 1 ? '1 pedido entra' : prox.length + ' pedidos entram'} no pagamento seguinte. Veja em Pedidos.</p>` : '');
   },
   pedidos() {
-    return `${manchete('Nossos', 'pedidos')}
-    <div class="filtros"><input id="q" type="search" placeholder="Buscar por número, cliente ou serviço" aria-label="Buscar pedidos" value="${esc(filtro.q)}">
+    return `<h1 class="tela">Pedidos</h1>    <div class="filtros"><input id="q" type="search" placeholder="Buscar por número, cliente ou serviço" aria-label="Buscar pedidos" value="${esc(filtro.q)}">
     <select id="fet" class="et" aria-label="Filtrar por etapa"><option value="abertos">Em produção</option>${ETAPAS.map((e, i) => `<option value="${i}">${e}</option>`).join('')}<option value="cancel">Cancelados</option><option value="todos">Todo o histórico</option></select><button class="bt" data-a="csv">Baixar planilha</button></div><div id="res"></div>`;
   },
   recibos() {
     const fs = [...S.fechamentos].sort((a, b) => b.num - a.num), m = {};
     for (const p of S.pedidos) if (!p.cancel) { const k = p.emissao.slice(0, 7); (m[k] ??= [0, 0, 0]); m[k][0]++; m[k][1] += total(p); m[k][2] += com(p); }
-    return manchete('Nossos', 'recibos') + listaRecibos(fs, 'Os recibos aparecem aqui quando você fechar a primeira semana.') +
+    return '<h1 class="tela">Recibos</h1>' + listaRecibos(fs, 'Os recibos aparecem aqui quando você fechar a primeira semana.') +
       (Object.keys(m).length ? `<div class="titulo"><h2>Ateliê por mês</h2><span class="peq">Valores em reais</span></div><div class="tabela"><table class="meses"><thead><tr><th scope="col">Mês</th><th scope="col">Captado</th><th scope="col">Bendita</th><th scope="col">Mantra</th></tr></thead><tbody>${Object.keys(m).sort().reverse().map(k => `<tr><td>${fmt(k + '-01', { month: 'short', year: 'numeric' }).replace('. de', '').replace(' de', '')}</td><td>${reais(m[k][1])}</td><td>${reais(m[k][2])}</td><td>${reais(m[k][1] - m[k][2])}</td></tr>`).join('')}</tbody></table></div>` : '');
   },
   ajustes() {
     const c = S.config, on = !!token();
-    return `${manchete('Dados e', 'conexão')}
-    <section class="caixa"><h2>${on ? 'Aparelho conectado' : 'Conectar este aparelho'}</h2>
+    return `<h1 class="tela">Ajustes</h1>    <section class="caixa"><h2>${on ? 'Aparelho conectado' : 'Conectar este aparelho'}</h2>
     ${on ? `<p>Tudo o que você lança aqui é gravado e aparece para a Bendita.${estado.em ? ' Última atualização às ' + estado.em.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.' : ''}</p><div class="grupo"><button class="bt" data-a="sinc">Atualizar agora</button><button class="bt leve" data-a="descon">Desconectar</button></div>`
       : `<p>Uma vez por aparelho. A chave autoriza a gravação e fica guardada só aqui.</p>
     <ol><li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Nova chave no GitHub</a>, com a conta canasvieiras.</li>
@@ -270,17 +252,13 @@ function resultados() {
 function sextaB() { const l = V.pedidos.filter(p => p.sem).map(p => p.sem).sort(), h = sexta(hoje()); return l.length && l[0] < h ? l[0] : V.sexta > h ? V.sexta : h; }
 const TB = {
   semana() {
-    const sx = sextaB(), l = V.pedidos.filter(p => p.sem && p.sem <= sx), c = l.reduce((s, p) => s + com(p), 0), prod = V.pedidos.filter(p => p.et < 3).sort(porPrazo);
-    return cabecalho(sx, c, [esc(V.prestador) + ', a receber', `Comissão de ${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'} desta semana`], l, '') +
-      `<div class="titulo"><h2>Linha de produção</h2><span class="peq">Por data de entrega</span></div>` + (prod.length ? `<ul class="lista">${prod.map(linhaB).join('')}</ul>` : '<div class="vazio"><p>Nenhum pedido em produção.</p></div>') +
-      `<p class="peq titulo">Atualizado pelo Mantra em ${new Date(V.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</p>`;
+    const sx = sextaB(), l = V.pedidos.filter(p => p.sem && p.sem <= sx).sort(porPrazo), c = l.reduce((s, p) => s + com(p), 0), out = V.pedidos.filter(p => p.et < 3 && !l.includes(p)).sort(porPrazo);
+    return cabecalho(sx, c, esc(V.prestador) + ', a receber', '', '') +
+      `<div class="titulo"><h2>Pedidos da semana</h2><span class="peq">${dm(mais(sx, -6))} a ${dm(sx)}</span></div>` + (l.length ? `<ul class="lista">${l.map(linhaB).join('')}</ul>` : '<div class="vazio"><p>Nenhum pedido nesta semana.</p></div>') +
+      (out.length ? `<div class="titulo"><h2>Também em produção</h2><span class="peq">Já pagos ou da próxima semana</span></div><ul class="lista">${out.map(linhaB).join('')}</ul>` : '') +
+      `<p class="peq rodape">Atualizado em ${new Date(V.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</p>`;
   },
-  comissoes() {
-    const l = V.pedidos.filter(p => p.sem).sort((a, b) => a.sem.localeCompare(b.sem) || a.num - b.num), g = {};
-    l.forEach(p => (g[p.sem] ??= []).push(p));
-    return manchete('Comissões', 'a receber') + (l.length ? Object.keys(g).map(s => `<div class="titulo"><h2>${nomeDia(s) === 'quinta' ? 'Quinta' : 'Sexta'}, ${dm(diaPago(s))}</h2><b>${din(g[s].reduce((a, p) => a + com(p), 0))}</b></div><ul class="lista">${g[s].map(linhaB).join('')}</ul>`).join('') : '<div class="vazio"><p>Tudo pago. Os próximos pedidos aparecem aqui.</p></div>');
-  },
-  recibos() { return manchete('Nossos', 'recibos') + listaRecibos([...V.fechamentos].sort((a, b) => b.num - a.num), 'Os recibos aparecem aqui depois do primeiro pagamento.'); }
+  recibos() { return '<h1 class="tela">Recibos</h1>' + listaRecibos([...V.fechamentos].sort((a, b) => b.num - a.num), 'Os recibos aparecem aqui depois do primeiro pagamento.'); }
 };
 
 /* ---------- recibo ---------- */
@@ -308,18 +286,18 @@ function desenha() {
     const pronto = modo === 'm' ? S : V;
   if (!pronto) {
     $('#nav').innerHTML = ''; $('#barra').innerHTML = '';
-    app.innerHTML = `<div class="porta">${logo()}${!modo ? manchete('Entre pelo', 'seu link') + '<p>O acesso é pelo link completo que você recebeu do Mantra. Se ele não abrir, peça um novo.</p>' : estado.msg ? `${manchete('Não', 'abriu')}<p>${esc(estado.msg)}</p><button class="bt cheio" data-a="sinc">Tentar de novo</button>` : '<p>Abrindo…</p>'}</div>`;
+    app.innerHTML = `<div class="porta">${logo()}${!modo ? '<h1 class="tela">Entre pelo seu link</h1>' + '<p>O acesso é pelo link completo que você recebeu do Mantra. Se ele não abrir, peça um novo.</p>' : estado.msg ? `<h1 class="tela">Não abriu</h1><p>${esc(estado.msg)}</p><button class="bt cheio" data-a="sinc">Tentar de novo</button>` : '<p>Abrindo…</p>'}</div>`;
     return;
   }
   const semTok = modo === 'm' && !token();
   $('#barra').innerHTML = estado.msg ? `<div class="faixa"><span>${esc(estado.msg)}</span><button class="bt" data-a="sinc">Tentar de novo</button></div>`
     : semTok && tela !== 'ajustes' ? `<div class="faixa"><span>${estado.sujo ? 'Suas mudanças estão só neste aparelho.' : 'Falta conectar este aparelho para gravar.'}</span><button class="bt" data-a="tela" data-t="ajustes">Conectar</button></div>` : '';
-  const abas = modo === 'm' ? [['semana', 'Semana'], ['pedidos', 'Pedidos'], ['+', 'Novo'], ['recibos', 'Recibos'], ['ajustes', 'Ajustes']] : [['semana', 'Produção'], ['comissoes', 'Comissões'], ['recibos', 'Recibos']];
+  const abas = modo === 'm' ? [['semana', 'Semana'], ['pedidos', 'Pedidos'], ['+', 'Novo'], ['recibos', 'Recibos'], ['ajustes', 'Ajustes']] : [['semana', 'Pedidos'], ['recibos', 'Recibos']];
   $('#nav').innerHTML = abas.map(([k, r]) => k === '+' ? `<button class="novo" data-a="novo" aria-label="Novo pedido">${r}</button>` : `<button data-a="tela" data-t="${k}" ${tela === k || (tela === 'recibo' && k === 'recibos') ? 'aria-current="page"' : ''}>${r}</button>`).join('');
   /* não apaga o que a pessoa está digitando quando chega uma atualização */
   const at = document.activeElement;
   if (at && app.contains(at) && /INPUT|TEXTAREA/.test(at.tagName)) { if (at.id === 'q') resultados(); return; }
-  app.innerHTML = tela === 'recibo' ? telaRecibo() : logo(tela === 'semana' ? '' : 'menor') + (modo === 'm' ? TM : TB)[tela]();
+  app.innerHTML = tela === 'recibo' ? telaRecibo() : logo('menor') + (modo === 'm' ? TM : TB)[tela]();
   if (tela === 'pedidos') { $('#fet').value = filtro.et; resultados(); }
   if (modo === 'b' && tela === 'recibo') {
     const a = $('#confB'), f = V.fechamentos.find(x => x.id === reciboId);
@@ -379,10 +357,9 @@ async function formFechar() {
   ${rev ? `<p class="nota">${rev === 1 ? '1 pedido ainda tem' : rev + ' pedidos ainda têm'} algo a conferir. Confira antes de pagar.</p>` : ''}
   <div class="escolhas">${l.map(p => `<label class="escolha"><input type="checkbox" name="p" value="${p.id}" checked><span><span class="num">${num4(p.num)}</span> ${esc(p.cliente)}</span><b>${din(com(p))}</b></label>`).join('')}</div>
   <p class="peq">Desmarque um pedido para deixá-lo para a próxima sexta.</p>
-  <div class="duas"><label>Ajuste<select name="aj"><option value="0">Sem ajuste</option><option value="1">Somar</option><option value="-1">Descontar</option></select></label><label class="oculto" data-aj>Valor do ajuste<input name="ajv" inputmode="decimal" placeholder="0,00"></label></div>
-  <label class="oculto" data-aj>Motivo do ajuste<input name="motivo"></label>
+  <details><summary>Ajuste ou observação</summary><div class="duas"><label>Ajuste<select name="aj"><option value="0">Sem ajuste</option><option value="1">Somar</option><option value="-1">Descontar</option></select></label><label class="oculto" data-aj>Valor do ajuste<input name="ajv" inputmode="decimal" placeholder="0,00"></label></div>
+  <label class="oculto" data-aj>Motivo do ajuste<input name="motivo"></label><label>Código da transação ou observação<input name="ref" autocomplete="off"></label></details>
   <div class="duas"><label>Data do pagamento<input name="data" type="date" value="${hoje()}"></label><label>Forma<select name="forma"><option>Pix</option><option>Dinheiro</option><option>Transferência</option></select></label></div>
-  <label>Código da transação ou observação (opcional)<input name="ref" autocomplete="off"></label>
   <div class="soma"><span>Total para a ${esc(S.config.prestador)}<b id="sfec"></b></span></div>
   <p class="peq">Faça o pagamento no seu banco e só depois registre aqui.</p>
   <p class="erro" id="efec" role="alert"></p>
