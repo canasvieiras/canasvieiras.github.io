@@ -2,7 +2,7 @@
 /* Mantra Ateliê: pedidos de costura, comissão da Bendita Costura e recibos.
    Os dados ficam em mantra.json, no ramo mantra-dados, sempre criptografados (AES-GCM).
    As chaves de leitura vão só no link de cada pessoa, depois do #, e nunca no repositório. */
-const REPO = 'canasvieiras/canasvieiras.github.io', RAMO = 'mantra-dados', ARQ = 'mantra.json';
+const REPO = 'canasvieiras/mantra', RAMO = 'mantra-dados', ARQ = 'mantra.json';
 const API = `https://api.github.com/repos/${REPO}/contents/${ARQ}`;
 const RAW = `https://raw.githubusercontent.com/${REPO}/${RAMO}/${ARQ}`;
 const ETAPAS = ['Na fila', 'Em costura', 'Pronto', 'Entregue'];
@@ -225,7 +225,7 @@ const TM = {
       : `<p>Uma vez por aparelho. A chave autoriza a gravação e fica guardada só aqui.</p>
     <ol><li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Nova chave no GitHub</a>, com a conta canasvieiras.</li>
     <li>Em “Token name”, escreva Mantra. Em “Expiration”, escolha o prazo mais longo.</li>
-    <li>Em “Repository access”, marque “Only select repositories” e escolha canasvieiras.github.io.</li>
+    <li>Em “Repository access”, marque “Only select repositories” e escolha mantra.</li>
     <li>Em “Permissions”, adicione “Contents” e mude para “Read and write”.</li>
     <li>Gere a chave, copie e cole aqui.</li></ol>
     <form data-f="token"><label>Chave do GitHub<input name="t" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required></label><p class="erro" id="etok"></p><button class="bt cheio">Conectar</button></form>`}</section>
