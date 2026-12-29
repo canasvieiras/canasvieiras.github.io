@@ -6,13 +6,14 @@ const REPO = 'canasvieiras/canasvieiras.github.io', RAMO = 'mantra-dados', ARQ =
 const API = `https://api.github.com/repos/${REPO}/contents/${ARQ}`;
 const RAW = `https://raw.githubusercontent.com/${REPO}/${RAMO}/${ARQ}`;
 const ETAPAS = ['Na fila', 'Em costura', 'Pronto', 'Entregue'];
-const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
+const DIAS = ['Sáb', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
 const $ = s => document.querySelector(s);
 const app = $('#app'), dlg = $('#dlg');
 
 /* ---------- utilidades ---------- */
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const din = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const reais = c => din(c).replace(/^R\$\s?/, '');
 const num4 = n => String(n).padStart(4, '0');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const cent = t => {
@@ -171,7 +172,9 @@ const grava = () => guarda.por('dados', JSON.stringify(S));
 function mudou(msg) { versao++; estado.sujo = true; guarda.por('sujo', '1'); if (!grava()) msg = 'Este navegador não está guardando dados. Saia do modo anônimo.'; desenha(); if (msg) avisa(msg); return sincroniza(); }
 
 /* ---------- peças da tela ---------- */
-const marca = `<div class="marca"><img src="logo.svg" alt=""><b>MANTRA</b><span>BRECHÓ•ATELIÊ</span></div>`;
+const logo = c => `<img class="logo ${c || ''}" src="logo.png" width="560" height="516" alt="Mantra Outlet, Brechó e Ateliê">`;
+const manchete = (a, b) => `<h1 class="manchete">${a} <span>${b}</span></h1>`;
+const check = '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#e3c785"/><path d="M7 12.500l3.500 3.500L17.500 8.500" fill="none" stroke="#1f3d0c" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const pontos = n => `<span class="pontos" aria-hidden="true">${ETAPAS.map((_, i) => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span>`;
 function prazo(p) {
   if (!p.entrega) return 'Sem data de entrega';
@@ -183,11 +186,14 @@ function prazo(p) {
 }
 const porPrazo = (a, b) => (a.entrega || '9').localeCompare(b.entrega || '9') || a.num - b.num;
 
+/* a semana de pagamento vai do sábado anterior até a sexta */
 function cabecalho(sx, valor, legenda, peds, botoes) {
-  const dias = DIAS.map((d, i) => { const x = mais(sx, i - 4), t = peds.filter(p => p.emissao === x).reduce((s, p) => s + (modo === 'b' ? com : total)(p), 0); return `<div class="${x === hoje() ? 'hoje' : ''}">${d} ${x.slice(8)}<b>${t ? din(t).replace(/^R\$\s?/, '').replace(',00', '') : '–'}</b></div>`; }).join('');
-  return `<section class="talao"><div class="cab">${marca}<div class="pagar"><h1 class="peq">${legenda[0]}</h1><strong>${din(valor)}</strong><p class="peq">${legenda[1]}</p></div>
-  <div class="data"><time datetime="${diaPago(sx)}">${diaPago(sx).slice(8)} / ${diaPago(sx).slice(5, 7)} / ${diaPago(sx).slice(2, 4)}</time><span class="peq">Pagamento na ${nomeDia(sx)}</span></div></div>
-  <p class="peq legenda">${modo === 'b' ? 'Comissão' : 'Valor captado'} por dia, em reais</p><div class="semana">${dias}</div>${botoes}</section>`;
+  const v = modo === 'b' ? com : total, ini = mais(sx, -6), num = c => din(c).replace(/^R\$\s?/, '').replace(',00', '');
+  const dias = DIAS.map((d, i) => { const x = mais(sx, i ? i - 5 : -6), y = i ? x : mais(x, 1), t = peds.filter(p => p.emissao >= x && p.emissao <= y).reduce((s, p) => s + v(p), 0); return `<div class="${x === hoje() ? 'hoje' : ''}"><span class="nq">${d} ${x.slice(8)}</span><b>${t ? num(t) : '–'}</b></div>`; }).join('');
+  const antes = peds.filter(p => p.emissao < ini || p.emissao > sx).reduce((s, p) => s + v(p), 0);
+  return `${manchete('Comissões', 'da costura')}<p class="centro"><span class="selo data">Pagamento ${nomeDia(sx)}, ${dm(diaPago(sx))}</span></p>
+  <section class="destaque"><div class="pagar"><p class="rot">${legenda[0]}</p><strong>${din(valor)}</strong><p>${legenda[1]}</p></div>
+  <p class="legenda">${modo === 'b' ? 'Comissão' : 'Valor captado'} por dia, em reais</p><div class="semana">${dias}</div>${antes ? `<p class="sobra">Mais ${din(antes)} de outras semanas</p>` : ''}${botoes}</section>`;
 }
 function linhaM(p) {
   const f = doPedido(p);
@@ -214,24 +220,24 @@ const TM = {
     const prox = abertos().filter(p => semanaDe(p) > sx);
     return cabecalho(sx, c, [atras ? 'Pagamento em atraso para a ' + esc(S.config.prestador) : 'A pagar para a ' + esc(S.config.prestador), `${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}, ${din(cap)} captados. Ficam ${din(cap - c)} no Mantra.`], l,
       `<div class="acao"><button class="bt cheio" data-a="fechar" ${l.length ? '' : 'disabled'}>Fechar a semana e pagar</button><button class="bt leve" data-a="linkb">Enviar link para a Bendita</button></div>`) +
-      `<div class="titulo"><h2>Pedidos desta semana</h2><span class="peq">${dm(mais(sx, -4))} a ${dm(sx)}</span></div>` +
+      `<div class="titulo"><h2>Pedidos desta semana</h2><span class="peq">${dm(mais(sx, -6))} a ${dm(sx)}</span></div>` +
       (l.length ? `<ul class="lista">${l.map(linhaM).join('')}</ul>` : `<div class="vazio"><p>Nenhum pedido nesta semana.</p><button class="bt cheio" data-a="novo">Lançar o primeiro pedido</button></div>`) +
       (prox.length ? `<p class="peq titulo">${prox.length === 1 ? '1 pedido entra' : prox.length + ' pedidos entram'} no pagamento seguinte. Veja em Pedidos.</p>` : '');
   },
   pedidos() {
-    return `<div class="titulo"><h1>Pedidos</h1><button class="bt" data-a="csv">Baixar planilha</button></div>
+    return `${manchete('Nossos', 'pedidos')}
     <div class="filtros"><input id="q" type="search" placeholder="Buscar por número, cliente ou serviço" aria-label="Buscar pedidos" value="${esc(filtro.q)}">
-    <select id="fet" class="et" aria-label="Filtrar por etapa"><option value="abertos">Em produção</option>${ETAPAS.map((e, i) => `<option value="${i}">${e}</option>`).join('')}<option value="cancel">Cancelados</option><option value="todos">Todo o histórico</option></select></div><div id="res"></div>`;
+    <select id="fet" class="et" aria-label="Filtrar por etapa"><option value="abertos">Em produção</option>${ETAPAS.map((e, i) => `<option value="${i}">${e}</option>`).join('')}<option value="cancel">Cancelados</option><option value="todos">Todo o histórico</option></select><button class="bt" data-a="csv">Baixar planilha</button></div><div id="res"></div>`;
   },
   recibos() {
     const fs = [...S.fechamentos].sort((a, b) => b.num - a.num), m = {};
     for (const p of S.pedidos) if (!p.cancel) { const k = p.emissao.slice(0, 7); (m[k] ??= [0, 0, 0]); m[k][0]++; m[k][1] += total(p); m[k][2] += com(p); }
-    return `<div class="titulo"><h1>Recibos</h1></div>` + listaRecibos(fs, 'Os recibos aparecem aqui quando você fechar a primeira semana.') +
-      (Object.keys(m).length ? `<div class="titulo"><h2>Ateliê por mês</h2></div><div class="talao"><table class="meses"><thead><tr><th scope="col">Mês</th><th scope="col">Captado</th><th scope="col">Bendita</th><th scope="col">Mantra</th></tr></thead><tbody>${Object.keys(m).sort().reverse().map(k => `<tr><td>${fmt(k + '-01', { month: 'short', year: 'numeric' }).replace('. de', '').replace(' de', '')}</td><td>${din(m[k][1])}</td><td>${din(m[k][2])}</td><td>${din(m[k][1] - m[k][2])}</td></tr>`).join('')}</tbody></table></div>` : '');
+    return manchete('Nossos', 'recibos') + listaRecibos(fs, 'Os recibos aparecem aqui quando você fechar a primeira semana.') +
+      (Object.keys(m).length ? `<div class="titulo"><h2>Ateliê por mês</h2><span class="peq">Valores em reais</span></div><div class="tabela"><table class="meses"><thead><tr><th scope="col">Mês</th><th scope="col">Captado</th><th scope="col">Bendita</th><th scope="col">Mantra</th></tr></thead><tbody>${Object.keys(m).sort().reverse().map(k => `<tr><td>${fmt(k + '-01', { month: 'short', year: 'numeric' }).replace('. de', '').replace(' de', '')}</td><td>${reais(m[k][1])}</td><td>${reais(m[k][2])}</td><td>${reais(m[k][1] - m[k][2])}</td></tr>`).join('')}</tbody></table></div>` : '');
   },
   ajustes() {
     const c = S.config, on = !!token();
-    return `<div class="titulo"><h1>Ajustes</h1></div>
+    return `${manchete('Dados e', 'conexão')}
     <section class="caixa"><h2>${on ? 'Aparelho conectado' : 'Conectar este aparelho'}</h2>
     ${on ? `<p>Tudo o que você lança aqui é gravado e aparece para a Bendita.${estado.em ? ' Última atualização às ' + estado.em.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.' : ''}</p><div class="grupo"><button class="bt" data-a="sinc">Atualizar agora</button><button class="bt leve" data-a="descon">Desconectar</button></div>`
       : `<p>Uma vez por aparelho. A chave autoriza a gravação e fica guardada só aqui.</p>
@@ -250,7 +256,7 @@ const TM = {
   }
 };
 function listaRecibos(fs, vaz) {
-  return fs.length ? `<ul class="lista">${fs.map(f => `<li class="${f.cancel ? 'cancelado' : ''}"><span class="num">${num4(f.num)}</span><div class="corpo"><button class="linkli" data-a="recibo" data-id="${f.id}">Semana de ${dm(f.de)} a ${dm(f.ate)}</button><p class="peq">Pago em ${dt(f.data)}, ${esc(f.forma)}</p><p><span class="selo ${f.conf && !f.cancel ? '' : 'falta'}">${f.cancel ? 'Cancelado' : f.conf ? 'Confirmado' : 'Falta confirmar'}</span></p></div><div class="valor"><b>${din(f.total)}</b><span class="peq">${f.itens.length} ${f.itens.length === 1 ? 'pedido' : 'pedidos'}</span></div></li>`).join('')}</ul>` : `<div class="vazio"><p>${vaz}</p></div>`;
+  return fs.length ? `<ul class="lista">${fs.map(f => `<li class="${f.cancel ? 'cancelado' : ''}"><span class="num">${num4(f.num)}</span><div class="corpo"><button class="linkli" data-a="recibo" data-id="${f.id}">Semana de ${dm(f.de)} a ${dm(f.ate)}</button><p class="peq">Pago em ${dt(f.data)}, ${esc(f.forma)}</p><p class="estado ${f.conf && !f.cancel ? 'ok' : ''}">${f.conf && !f.cancel ? check : ''}${f.cancel ? 'Cancelado' : f.conf ? 'Confirmado' : 'Falta confirmar'}</p></div><div class="valor"><b>${din(f.total)}</b><span class="peq">${f.itens.length} ${f.itens.length === 1 ? 'pedido' : 'pedidos'}</span></div></li>`).join('')}</ul>` : `<div class="vazio"><p>${vaz}</p></div>`;
 }
 function resultados() {
   const q = filtro.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), n = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -272,9 +278,9 @@ const TB = {
   comissoes() {
     const l = V.pedidos.filter(p => p.sem).sort((a, b) => a.sem.localeCompare(b.sem) || a.num - b.num), g = {};
     l.forEach(p => (g[p.sem] ??= []).push(p));
-    return `<div class="titulo"><h1>Comissões a receber</h1></div>` + (l.length ? Object.keys(g).map(s => `<div class="titulo"><h2>${nomeDia(s) === 'quinta' ? 'Quinta' : 'Sexta'}, ${dm(diaPago(s))}</h2><b>${din(g[s].reduce((a, p) => a + com(p), 0))}</b></div><ul class="lista">${g[s].map(linhaB).join('')}</ul>`).join('') : '<div class="vazio"><p>Tudo pago. Os próximos pedidos aparecem aqui.</p></div>');
+    return manchete('Comissões', 'a receber') + (l.length ? Object.keys(g).map(s => `<div class="titulo"><h2>${nomeDia(s) === 'quinta' ? 'Quinta' : 'Sexta'}, ${dm(diaPago(s))}</h2><b>${din(g[s].reduce((a, p) => a + com(p), 0))}</b></div><ul class="lista">${g[s].map(linhaB).join('')}</ul>`).join('') : '<div class="vazio"><p>Tudo pago. Os próximos pedidos aparecem aqui.</p></div>');
   },
-  recibos() { return `<div class="titulo"><h1>Recibos</h1></div>` + listaRecibos([...V.fechamentos].sort((a, b) => b.num - a.num), 'Os recibos aparecem aqui depois do primeiro pagamento.'); }
+  recibos() { return manchete('Nossos', 'recibos') + listaRecibos([...V.fechamentos].sort((a, b) => b.num - a.num), 'Os recibos aparecem aqui depois do primeiro pagamento.'); }
 };
 
 /* ---------- recibo ---------- */
@@ -283,13 +289,14 @@ function telaRecibo() {
   if (!f) return `<div class="vazio"><p>Este recibo ainda não chegou neste aparelho.</p><button class="bt" data-a="sinc">Atualizar</button></div>`;
   const bruto = f.itens.reduce((s, i) => s + i.valor, 0);
   return `<div class="grupo semimp"><button class="bt leve" data-a="tela" data-t="recibos">Voltar aos recibos</button></div>
-  <article class="recibo"><div class="cab">${marca}<div class="pagar"><h1 class="peq">Recibo de comissão de costura</h1><strong>${din(f.total)}</strong><p class="peq">Semana de ${dt(f.de)} a ${dt(f.ate)}</p></div><div class="data"><span class="peq">Recibo nº</span><span class="num">${num4(f.num)}</span></div></div>
-  <p class="texto"><b>${esc(f.prestador)}</b>${f.doc ? ', CNPJ/CPF ' + esc(f.doc) + ',' : ''} recebeu de <b>Mantra Brechó e Ateliê</b>, <span class="nq">CNPJ 64.171.571/0001-71</span>, a quantia de <b>${din(f.total)}</b> (${extenso(f.total)}), referente à comissão pelos serviços de costura listados abaixo.</p>
+  <article class="recibo">${logo('menor')}${manchete('Recibo de', 'comissão')}
+  <div class="total"><div><p>Recibo nº ${num4(f.num)}</p><p>${dt(f.de)} a ${dt(f.ate)}</p></div><strong class="pagar-v">${din(f.total)}</strong></div>
+  <p class="texto"><b>${esc(f.prestador)}</b>${f.doc ? ', CNPJ/CPF ' + esc(f.doc) + ',' : ''} recebeu de <b>Mantra Outlet, Brechó e Ateliê</b>, <span class="nq">CNPJ 64.171.571/0001-71</span>, a quantia de <b>${din(f.total)}</b> (${extenso(f.total)}), referente à comissão pelos serviços de costura listados abaixo.</p>
   <table><thead><tr><th>Pedido</th><th>Serviço</th><th class="v bruto">Valor</th><th class="v">Comissão</th></tr></thead><tbody>${f.itens.map(i => `<tr><td class="num">${num4(i.num)}</td><td>${esc(i.desc)}<br><span class="peq">${esc(i.cliente)}, ${dm(i.emissao)}</span></td><td class="v bruto">${din(i.valor)}</td><td class="v">${din(i.com)}</td></tr>`).join('')}
   ${f.ajuste ? `<tr><td></td><td>Ajuste: ${esc(f.motivo)}</td><td class="v bruto"></td><td class="v">${din(f.ajuste)}</td></tr>` : ''}</tbody><tfoot><tr><td colspan="2">Total</td><td class="v bruto">${din(bruto)}</td><td class="v">${din(f.total)}</td></tr></tfoot></table>
-  <div class="fim"><div>${f.cancel ? `<span class="carimbo nao">Cancelado</span><p>${esc(f.cancel.motivo)}</p>` : '<span class="carimbo">Pago</span>'}<p>${extensoData(f.data)}, ${esc(f.forma)}</p>${f.ref ? `<p class="peq">Comprovante: ${esc(f.ref)}</p>` : ''}</div>
-  <div><h3>Confirmação da ${esc(f.prestador)}</h3>${f.conf ? `<p><b>Recebimento confirmado</b> em ${extensoData(f.conf.em)}</p><p class="peq">Código ${esc(f.conf.cod)}</p>` : '<p>Aguardando confirmação do recebimento.</p>'}</div></div></article>
-  <div class="grupo semimp">${f.cancel ? '' : modo === 'm' ? `<a class="bt cheio" target="_blank" rel="noopener" href="${zap(foneZap(S.config.foneB), `Olá, ${S.config.prestador}! Pagamento da semana de ${dm(f.de)} a ${dm(f.ate)} feito: ${din(f.total)}. Abra o recibo ${num4(f.num)} e confirme o recebimento: ${linkB(f.id)}`)}">Enviar recibo por WhatsApp</a>${f.conf ? '' : '<button class="bt" data-a="confirmar">Registrar confirmação</button>'}` : f.conf ? '' : '<a class="bt cheio" id="confB" target="_blank" rel="noopener">Confirmar que recebi</a>'}
+  <div class="fim"><div>${f.cancel ? `<h3>Recibo cancelado</h3><p>${esc(f.cancel.motivo)}</p>` : `<h3>${check}Pago</h3>`}<p>${extensoData(f.data)}, ${esc(f.forma)}</p>${f.ref ? `<p class="peq">Comprovante: ${esc(f.ref)}</p>` : ''}</div>
+  <div><h3>${f.conf && !f.cancel ? check : ''}Confirmação</h3>${f.conf ? `<p><b>Recebimento confirmado</b> em ${extensoData(f.conf.em)}</p><p class="peq">Código ${esc(f.conf.cod)}</p>` : `<p>Aguardando a ${esc(f.prestador)} confirmar.</p>`}</div></div><p class="contato">Rua Elesbão Pinto da Luz, 254 · Jardim Atlântico · Florianópolis/SC<br>WhatsApp <span class="nq">(48) 98862-2944</span></p></article>
+  <div class="grupo semimp">${f.cancel ? '' : modo === 'm' ? `<a class="bt cheio" target="_blank" rel="noopener" href="${zap(foneZap(S.config.foneB), `Oi, ${S.config.prestador}! Tudo bem? 💚\nO pagamento da semana de ${dm(f.de)} a ${dm(f.ate)} foi feito: ${din(f.total)}.\nAqui está o recibo ${num4(f.num)}. É só abrir e confirmar que recebeu:\n${linkB(f.id)}\n\nCom carinho, Ravena`)}">Enviar recibo por WhatsApp</a>${f.conf ? '' : '<button class="bt" data-a="confirmar">Registrar confirmação</button>'}` : f.conf ? '' : '<a class="bt cheio" id="confB" target="_blank" rel="noopener">Confirmar que recebi</a>'}
   <button class="bt" data-a="imprimir">Imprimir ou salvar PDF</button>${modo === 'm' && !f.cancel ? '<button class="bt leve perigo" data-a="cancelarec">Cancelar recibo</button>' : ''}</div>
   ${modo === 'b' && !f.conf && !f.cancel ? '<p class="peq titulo semimp">A confirmação abre o WhatsApp com uma mensagem pronta para o Mantra. É só enviar.</p>' : ''}`;
 }
@@ -298,11 +305,10 @@ const foneZap = t => { const n = String(t || '').replace(/\D/g, ''); return n.le
 /* ---------- desenhar ---------- */
 function desenha() {
   document.body.classList.toggle('bendita', modo === 'b');
-  $('meta[name=theme-color]').content = modo === 'b' ? '#ece39f' : '#f5f5f1';
-  const pronto = modo === 'm' ? S : V;
+    const pronto = modo === 'm' ? S : V;
   if (!pronto) {
     $('#nav').innerHTML = ''; $('#barra').innerHTML = '';
-    app.innerHTML = `<div class="porta">${marca}${!modo ? '<h1>Abra pelo seu link</h1><p>O acesso é pelo link completo que você recebeu do Mantra. Se ele não abrir, peça um novo.</p>' : estado.msg ? `<h1>Não abriu</h1><p>${esc(estado.msg)}</p><button class="bt cheio" data-a="sinc">Tentar de novo</button>` : '<p>Abrindo…</p>'}</div>`;
+    app.innerHTML = `<div class="porta">${logo()}${!modo ? manchete('Entre pelo', 'seu link') + '<p>O acesso é pelo link completo que você recebeu do Mantra. Se ele não abrir, peça um novo.</p>' : estado.msg ? `${manchete('Não', 'abriu')}<p>${esc(estado.msg)}</p><button class="bt cheio" data-a="sinc">Tentar de novo</button>` : '<p>Abrindo…</p>'}</div>`;
     return;
   }
   const semTok = modo === 'm' && !token();
@@ -313,11 +319,11 @@ function desenha() {
   /* não apaga o que a pessoa está digitando quando chega uma atualização */
   const at = document.activeElement;
   if (at && app.contains(at) && /INPUT|TEXTAREA/.test(at.tagName)) { if (at.id === 'q') resultados(); return; }
-  app.innerHTML = tela === 'recibo' ? telaRecibo() : (modo === 'm' ? TM : TB)[tela]();
+  app.innerHTML = tela === 'recibo' ? telaRecibo() : logo(tela === 'semana' ? '' : 'menor') + (modo === 'm' ? TM : TB)[tela]();
   if (tela === 'pedidos') { $('#fet').value = filtro.et; resultados(); }
   if (modo === 'b' && tela === 'recibo') {
     const a = $('#confB'), f = V.fechamentos.find(x => x.id === reciboId);
-    if (a) codigo(f, kB).then(c => { a.href = zap('5548988622944', `Confirmo que recebi ${din(f.total)} do Mantra Brechó e Ateliê, recibo ${num4(f.num)}, semana de ${dm(f.de)} a ${dm(f.ate)}. Código de confirmação: ${c}`); });
+    if (a) codigo(f, kB).then(c => { a.href = zap('5548988622944', `Confirmo que recebi ${din(f.total)} do Mantra, recibo ${num4(f.num)}, semana de ${dm(f.de)} a ${dm(f.ate)}. Código de confirmação: ${c}`); });
   }
 }
 function vai(t, id) { document.activeElement?.blur(); tela = t; reciboId = id || null; desenha(); scrollTo(0, 0); }
@@ -369,9 +375,9 @@ async function formFechar() {
   const sx = sextaAtual(), l = abertos().filter(p => semanaDe(p) <= sx).sort((a, b) => a.num - b.num);
   if (!l.length) return avisa('Não há pedidos em aberto nesta semana.');
   const rev = l.filter(p => p.rev).length;
-  abreDlg(`<form data-f="fechar" data-sx="${sx}" novalidate><h2>Fechar a semana de ${dm(mais(sx, -4))} a ${dm(sx)}</h2>
+  abreDlg(`<form data-f="fechar" data-sx="${sx}" novalidate><h2>Fechar a semana de ${dm(mais(sx, -6))} a ${dm(sx)}</h2>
   ${rev ? `<p class="nota">${rev === 1 ? '1 pedido ainda tem' : rev + ' pedidos ainda têm'} algo a conferir. Confira antes de pagar.</p>` : ''}
-  <div class="talao">${l.map(p => `<label class="escolha"><input type="checkbox" name="p" value="${p.id}" checked><span><span class="num">${num4(p.num)}</span> ${esc(p.cliente)}</span><b>${din(com(p))}</b></label>`).join('')}</div>
+  <div class="escolhas">${l.map(p => `<label class="escolha"><input type="checkbox" name="p" value="${p.id}" checked><span><span class="num">${num4(p.num)}</span> ${esc(p.cliente)}</span><b>${din(com(p))}</b></label>`).join('')}</div>
   <p class="peq">Desmarque um pedido para deixá-lo para a próxima sexta.</p>
   <div class="duas"><label>Ajuste<select name="aj"><option value="0">Sem ajuste</option><option value="1">Somar</option><option value="-1">Descontar</option></select></label><label class="oculto" data-aj>Valor do ajuste<input name="ajv" inputmode="decimal" placeholder="0,00"></label></div>
   <label class="oculto" data-aj>Motivo do ajuste<input name="motivo"></label>
@@ -392,7 +398,7 @@ function salvaFech(f) {
   if (tot <= 0) return e('O total precisa ser maior que zero.');
   if (!d.get('data')) return e('Informe a data do pagamento.');
   if (d.get('data') > hoje()) return e('A data do pagamento está no futuro. Registre quando o pagamento for feito.');
-  const sx = f.dataset.sx, r = { id: uid(), num: Math.max(0, ...S.fechamentos.map(x => x.num)) + 1, de: mais(sx, -4), ate: sx, prestador: S.config.prestador, doc: S.config.doc,
+  const sx = f.dataset.sx, r = { id: uid(), num: Math.max(0, ...S.fechamentos.map(x => x.num)) + 1, de: mais(sx, -6), ate: sx, prestador: S.config.prestador, doc: S.config.doc,
     itens: l.map(p => ({ id: p.id, num: p.num, cliente: curto(p.cliente), desc: resumo(p), emissao: p.emissao, valor: total(p), com: com(p) })), ajuste: aj, motivo: aj ? d.get('motivo').trim() : '', total: tot, data: d.get('data'), forma: d.get('forma'), ref: d.get('ref').trim(), conf: null, cancel: null, up: agora() };
   S.fechamentos.push(r); dlg.close(); tela = 'recibo'; reciboId = r.id; scrollTo(0, 0); mudou(`Recibo ${num4(r.num)} emitido.`);
 }
@@ -411,7 +417,7 @@ const A = {
   fechadlg: () => dlg.close(), maisitem: () => { $('#itens').insertAdjacentHTML('beforeend', linhaItem()); $('#itens').lastElementChild.querySelector('[name=d]').focus(); }, tiraitem: b => { if (dlg.querySelectorAll('.item').length > 1) b.closest('.item').remove(); soma(); },
   fechar: async b => { b.disabled = true; await formFechar(); b.disabled = false; }, imprimir: () => print(), csv,
   sinc: async () => { estado.msg = ''; if (await sincroniza()) avisa('Tudo atualizado.'); },
-  linkb: () => open(zap(foneZap(S.config.foneB), `Olá, ${S.config.prestador}! Neste link você acompanha a produção, as comissões e os recibos do ateliê Mantra: ${linkB()}`), '_blank', 'noopener'),
+  linkb: () => open(zap(foneZap(S.config.foneB), `Oi, ${S.config.prestador}! Tudo bem? 💚\nNeste link você acompanha os pedidos em produção, as suas comissões e os recibos:\n${linkB()}\n\nCom carinho, Ravena`), '_blank', 'noopener'),
   copiab: () => copia(linkB(), 'Link da Bendita copiado.'), copiam: () => copia(`${location.origin}${location.pathname}#m=${kM}`, 'Link do brechó copiado.'),
   descon: () => { guarda.por('token', null); desenha(); avisa('Aparelho desconectado.'); },
   trocab: () => pergunta('Trocar o link da Bendita?', 'O link atual para de receber atualizações. Você vai precisar enviar o novo.', 'Trocar link', 'trocab'),
