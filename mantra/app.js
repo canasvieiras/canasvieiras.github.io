@@ -33,6 +33,10 @@ const fmt = (s, o) => D(s).toLocaleDateString('pt-BR', { timeZone: 'UTC', ...o }
 const extensoData = s => fmt(s, { day: 'numeric', month: 'long', year: 'numeric' });
 /* sexta que fecha a semana daquela data; sábado e domingo caem na semana seguinte */
 const sexta = s => mais(s, (5 - D(s).getUTCDay() + 7) % 7);
+/* sextas de feriado com pagamento antecipado: a semana é a mesma, muda só o dia de pagar */
+const ANTECIPA = { '2027-01-01': '2026-12-31' };
+const diaPago = s => ANTECIPA[s] || s;
+const nomeDia = s => ANTECIPA[s] ? 'quinta' : 'sexta';
 const guarda = { ler(k) { try { return localStorage.getItem('mantra.' + k); } catch { return null; } }, por(k, v) { try { v == null ? localStorage.removeItem('mantra.' + k) : localStorage.setItem('mantra.' + k, v); return true; } catch { return false; } } };
 let tAviso;
 const avisa = t => { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 4200); };
@@ -182,7 +186,7 @@ const porPrazo = (a, b) => (a.entrega || '9').localeCompare(b.entrega || '9') ||
 function cabecalho(sx, valor, legenda, peds, botoes) {
   const dias = DIAS.map((d, i) => { const x = mais(sx, i - 4), t = peds.filter(p => p.emissao === x).reduce((s, p) => s + (modo === 'b' ? com : total)(p), 0); return `<div class="${x === hoje() ? 'hoje' : ''}">${d} ${x.slice(8)}<b>${t ? din(t).replace(/^R\$\s?/, '').replace(',00', '') : '–'}</b></div>`; }).join('');
   return `<section class="talao"><div class="cab">${marca}<div class="pagar"><h1 class="peq">${legenda[0]}</h1><strong>${din(valor)}</strong><p class="peq">${legenda[1]}</p></div>
-  <div class="data"><time datetime="${sx}">${sx.slice(8)} / ${sx.slice(5, 7)} / ${sx.slice(2, 4)}</time><span class="peq">Pagamento na sexta</span></div></div>
+  <div class="data"><time datetime="${diaPago(sx)}">${diaPago(sx).slice(8)} / ${diaPago(sx).slice(5, 7)} / ${diaPago(sx).slice(2, 4)}</time><span class="peq">Pagamento na ${nomeDia(sx)}</span></div></div>
   <p class="peq legenda">${modo === 'b' ? 'Comissão' : 'Valor captado'} por dia, em reais</p><div class="semana">${dias}</div>${botoes}</section>`;
 }
 function linhaM(p) {
@@ -268,7 +272,7 @@ const TB = {
   comissoes() {
     const l = V.pedidos.filter(p => p.sem).sort((a, b) => a.sem.localeCompare(b.sem) || a.num - b.num), g = {};
     l.forEach(p => (g[p.sem] ??= []).push(p));
-    return `<div class="titulo"><h1>Comissões a receber</h1></div>` + (l.length ? Object.keys(g).map(s => `<div class="titulo"><h2>Sexta, ${dm(s)}</h2><b>${din(g[s].reduce((a, p) => a + com(p), 0))}</b></div><ul class="lista">${g[s].map(linhaB).join('')}</ul>`).join('') : '<div class="vazio"><p>Tudo pago. Os próximos pedidos aparecem aqui.</p></div>');
+    return `<div class="titulo"><h1>Comissões a receber</h1></div>` + (l.length ? Object.keys(g).map(s => `<div class="titulo"><h2>${nomeDia(s) === 'quinta' ? 'Quinta' : 'Sexta'}, ${dm(diaPago(s))}</h2><b>${din(g[s].reduce((a, p) => a + com(p), 0))}</b></div><ul class="lista">${g[s].map(linhaB).join('')}</ul>`).join('') : '<div class="vazio"><p>Tudo pago. Os próximos pedidos aparecem aqui.</p></div>');
   },
   recibos() { return `<div class="titulo"><h1>Recibos</h1></div>` + listaRecibos([...V.fechamentos].sort((a, b) => b.num - a.num), 'Os recibos aparecem aqui depois do primeiro pagamento.'); }
 };
@@ -358,7 +362,7 @@ function salvaPedido(f) {
   if (itens.some(i => !i.d || i.v <= 0)) return e('Todo serviço precisa de descrição e valor.');
   const p = { ...(ant || { id: uid(), et: 0, pct: S.config.pct, cancel: false }), num, cliente: v.cliente.trim(), fone: v.fone.trim(), emissao: v.emissao, entrega: v.entrega, itens, obs: v.obs.trim(), pago: !!v.pago, rev: '', up: agora() };
   S.pedidos = S.pedidos.filter(x => x.id !== p.id).concat(p); dlg.close();
-  mudou(`Pedido ${num4(num)} salvo. Pagamento na sexta, ${dm(semanaDe(p))}.`);
+  mudou(`Pedido ${num4(num)} salvo. Pagamento na ${nomeDia(semanaDe(p))}, ${dm(diaPago(semanaDe(p)))}.`);
 }
 async function formFechar() {
   if (token() && !await sincroniza()) return avisa('Atualize os dados antes de fechar a semana.');
